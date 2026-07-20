@@ -3,6 +3,14 @@ const { app, BrowserWindow, ipcMain, nativeImage } = require('electron');
 require('dotenv').config({ path: path.join(__dirname, '..', '.env') });
 const { PersonaAgent } = require('dual-persona-core');
 
+// mic's underlying child process (e.g. sox) can emit an async spawn error
+// that isn't routed through our own stream error handling — left unguarded
+// that's an uncaught exception that hard-crashes the whole app to a raw JS
+// error dialog. Log and keep the app alive instead.
+process.on('uncaughtException', (err) => {
+  console.error('[Elsey] uncaughtException:', err);
+});
+
 // In dev the model lives alongside the app source; once packaged it's
 // copied into resources/vosk-model by electron-builder's extraResources.
 const voskModelPath = app.isPackaged

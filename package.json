@@ -10,5 +10,10 @@
   ],
   "scripts": {
     "generate-icons": "node core/scripts/generate-icons.js"
+  },
+  "allowScripts": {
+    "electron@32.3.3": true,
+    "koffi@2.16.2": true,
+    "vosk-koffi@1.1.1": true
   }
 }

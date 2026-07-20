@@ -7,7 +7,7 @@ process, or any runtime state — closing one has zero effect on the other.
 
 Both apps continuously listen for their own wake word (no button), then:
 
-1. Transcribe the follow-up request locally with native [Vosk](https://alphacephei.com/vosk/) speech-to-text.
+1. Transcribe the follow-up request locally with [Vosk](https://alphacephei.com/vosk/) speech-to-text (via [`vosk-koffi`](https://www.npmjs.com/package/vosk-koffi) — see note below).
 2. Send it to a persona-specific [Open WebUI](https://openwebui.com/) Model over the OpenAI-compatible chat completions API.
 3. Speak the reply back via Open WebUI's TTS endpoint (Azure AI Speech engine).
 
@@ -70,17 +70,39 @@ This is an npm workspaces root — it links `core/` into both
 `apps/yarvis/node_modules` and `apps/elsey/node_modules` and installs
 Electron/electron-builder for each app.
 
-`core/`'s native dependencies (`vosk`, `mic`) require:
-- Vosk ships prebuilt native bindings for common platforms — no build
-  toolchain needed for it specifically.
+`core/`'s native dependencies (`vosk-koffi`, `mic`) require:
+- **Not** the original `vosk` npm package — it binds to native code via
+  `ffi-napi`, which has no prebuilt binary for recent Node versions and
+  fails to compile from source on current MSVC/VS2026 toolchains (a bug in
+  its own vendored, unmaintained `libffi` Windows build scripts — confirmed
+  by reproducing the identical failure against both upstream `ffi-napi` and
+  the maintained `@2060.io/ffi-napi` fork). `vosk-koffi` uses
+  [`koffi`](https://koffi.dev/) instead, which ships real prebuilt binaries
+  — `npm install` needs no C++ compiler for it at all.
+  `core/wakeWordListener.js` has a comment on the one API difference
+  (`result()` returns `{ alternatives: [...] }` instead of `{ text }`).
+- `npm install` may print `allow-scripts` warnings for `electron`,
+  `koffi`, and `vosk-koffi` and skip their install/postinstall scripts —
+  those scripts are what actually fetch the Electron binary, the koffi
+  native module, and `libvosk` respectively, so nothing works until they
+  run. Review with `npm approve-scripts --allow-scripts-pending`, approve
+  with `npm approve-scripts --all` (or per-package), then run
+  `npm rebuild electron koffi vosk-koffi` to make the approved scripts
+  actually execute (`npm install` alone won't re-run scripts for packages
+  npm considers already installed).
 - The `mic` package doesn't capture audio itself — it shells out to a
   platform binary it picks automatically at runtime, so that binary must be
   installed and on `PATH` separately:
   - **Windows** (the demo machine): [SoX for Windows](https://sourceforge.net/projects/sox/files/sox/) —
     `mic` invokes `sox -t waveaudio default ...`. Install it, confirm
-    `sox --version` works from a fresh terminal (i.e. it's actually on
-    `PATH`), then restart the app. `arecord`/ALSA tools are Linux-only and
-    are **not** used or needed on Windows.
+    `sox --version` works from a **fresh terminal window** — `PATH` changes
+    from an installer don't reach terminals that were already open, so if
+    you're running `npm start`/`npm run dist` from a shell that predates
+    the SoX install, it won't see it even though a new terminal would.
+    Symptom if this bites you: the app's window title becomes literally
+    "Error" with a JS dialog reading `Error: spawn sox ENOENT` — that's
+    always a stale-`PATH` problem, not a code bug. `arecord`/ALSA tools are
+    Linux-only and are **not** used or needed on Windows.
   - **macOS**: SoX via Homebrew (`brew install sox`) — `mic` invokes `rec`.
   - **Linux**: `arecord` (`alsa-utils`) — only relevant if you ever run
     these apps on Linux instead.
@@ -189,3 +211,14 @@ doesn't auto-convert a single PNG.
   (`idle -> listening -> thinking -> speaking -> idle`) that both apps
   instantiate with their own config object; it's the only place that knows
   how to drive a conversation turn, and it's entirely persona-agnostic.
+- `core/openWebUiClient.js` doesn't validate `OPENWEBUI_BASE_URL`/
+  `OPENWEBUI_API_TOKEN` until a request is actually made — wake-word
+  detection and mic capture have no dependency on Open WebUI being
+  configured and keep working without a `.env` at all; only the
+  chat/TTS calls fail (gracefully, logged to console) until it's set up.
+- Both apps' `main.js` install a top-level `process.on('uncaughtException')`
+  guard. `mic`'s underlying spawn (e.g. a missing `sox`) can emit an async
+  error on a child-process object our own code has no listener on — Node
+  treats an unlistened `'error'` event as fatal, so without this guard a
+  mic-spawn failure hard-crashes the whole app to a raw JS error dialog
+  mid-demo instead of just logging and leaving the window up.

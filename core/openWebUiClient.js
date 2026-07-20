@@ -3,11 +3,18 @@
  * takes the model id / voice explicitly rather than assuming any default.
  */
 class OpenWebUiClient {
+  // Deliberately doesn't validate baseUrl/apiToken here: wake-word/mic
+  // listening (core/wakeWordListener.js) has no dependency on Open WebUI
+  // being configured and should keep working even if it isn't. Missing
+  // config only surfaces as an error once a request is actually attempted.
   constructor({ baseUrl, apiToken }) {
-    if (!baseUrl) throw new Error('OpenWebUiClient: baseUrl is required');
-    if (!apiToken) throw new Error('OpenWebUiClient: apiToken is required');
-    this.baseUrl = baseUrl.replace(/\/+$/, '');
+    this.baseUrl = (baseUrl || '').replace(/\/+$/, '');
     this.apiToken = apiToken;
+  }
+
+  _assertConfigured() {
+    if (!this.baseUrl) throw new Error('OPENWEBUI_BASE_URL is not set');
+    if (!this.apiToken) throw new Error('OPENWEBUI_API_TOKEN is not set');
   }
 
   /**
@@ -17,6 +24,7 @@ class OpenWebUiClient {
    * model id and forwards the message history.
    */
   async chatCompletion({ modelId, messages }) {
+    this._assertConfigured();
     const res = await fetch(`${this.baseUrl}/api/chat/completions`, {
       method: 'POST',
       headers: {
@@ -45,6 +53,7 @@ class OpenWebUiClient {
    * AI Speech engine it's silently ignored (open-webui/open-webui #15143).
    */
   async textToSpeech({ voice, text }) {
+    this._assertConfigured();
     if (!voice) throw new Error('textToSpeech: voice is required');
     const res = await fetch(`${this.baseUrl}/api/audio/speech`, {
       method: 'POST',

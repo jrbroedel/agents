@@ -1,5 +1,9 @@
 const { EventEmitter } = require('events');
-const vosk = require('vosk');
+// vosk-koffi: koffi-based bindings, ships real prebuilt binaries (no
+// node-gyp/MSVC compile step required). API matches the original 'vosk'
+// package except result() returns { alternatives: [{ text, ... }] }
+// instead of { text }.
+const vosk = require('vosk-koffi');
 const mic = require('mic');
 
 const SAMPLE_RATE = 16000;
@@ -89,7 +93,7 @@ class WakeWordListener extends EventEmitter {
       return;
     }
 
-    const text = (this.recognizer.result().text || '').trim();
+    const text = (this.recognizer.result().alternatives?.[0]?.text || '').trim();
     if (this.mode === 'wake') {
       this._checkForWakeWord(text);
     } else if (this.mode === 'request') {
