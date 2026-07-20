@@ -1,0 +1,50 @@
+{
+  "name": "yarvis",
+  "productName": "Yarvis",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Yarvis — always-listening voice agent, wake word \"Yarvis\".",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "dependencies": {
+    "dual-persona-core": "*",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "electron": "^32.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "net.broedel.yarvis",
+    "productName": "Yarvis",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vosk-model",
+        "to": "vosk-model"
+      }
+    ],
+    "win": {
+      "icon": "assets/icon.png",
+      "target": "nsis"
+    },
+    "mac": {
+      "icon": "assets/icon.png",
+      "target": "dmg"
+    },
+    "linux": {
+      "icon": "assets/icon.png",
+      "target": "AppImage"
+    }
+  }
+}

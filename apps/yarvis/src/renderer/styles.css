@@ -1,0 +1,98 @@
+:root {
+  --accent: #2f6fed;
+  --accent-dim: #1c4bb8;
+  --bg: #0b1220;
+  --bg-elevated: #121b2e;
+  --text: #eaf0ff;
+  --text-dim: #7c8bad;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: radial-gradient(circle at 50% 30%, var(--bg-elevated), var(--bg) 70%);
+  color: var(--text);
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-app-region: drag;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+  padding: 32px;
+}
+
+.badge {
+  width: 128px;
+  height: 128px;
+  border-radius: 30px;
+  background: linear-gradient(160deg, var(--accent), var(--accent-dim));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 64px;
+  font-weight: 700;
+  color: white;
+  box-shadow: 0 12px 40px rgba(47, 111, 237, 0.35);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+
+body.state-listening .badge {
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+body.state-thinking .badge {
+  animation: spin-glow 1.6s linear infinite;
+}
+
+body.state-speaking .badge {
+  animation: pulse 0.6s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 12px 40px rgba(47, 111, 237, 0.35); }
+  50% { transform: scale(1.06); box-shadow: 0 16px 56px rgba(47, 111, 237, 0.55); }
+}
+
+@keyframes spin-glow {
+  0% { box-shadow: 0 0 0 0 rgba(47, 111, 237, 0.5); }
+  50% { box-shadow: 0 0 0 18px rgba(47, 111, 237, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(47, 111, 237, 0); }
+}
+
+.wordmark {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  margin: 0;
+}
+
+.status {
+  margin: 0;
+  font-size: 15px;
+  color: var(--text-dim);
+  min-height: 20px;
+}
+
+.transcript {
+  margin: 0;
+  max-width: 360px;
+  font-size: 14px;
+  color: var(--text-dim);
+  min-height: 40px;
+  opacity: 0.85;
+}

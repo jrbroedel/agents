@@ -1,0 +1,11 @@
+{
+  "name": "dual-persona-core",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Persona-agnostic voice agent core: Vosk wake-word listening + Open WebUI chat/TTS client, shared by the Yarvis and Elsey Electron apps.",
+  "main": "index.js",
+  "dependencies": {
+    "vosk": "^0.3.39",
+    "mic": "^2.1.2"
+  }
+}

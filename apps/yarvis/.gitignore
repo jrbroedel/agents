@@ -1,0 +1,4 @@
+vosk-model/
+node_modules/
+.env
+dist/
