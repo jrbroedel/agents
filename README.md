@@ -71,10 +71,19 @@ This is an npm workspaces root — it links `core/` into both
 Electron/electron-builder for each app.
 
 `core/`'s native dependencies (`vosk`, `mic`) require:
-- A working native build toolchain (Vosk ships prebuilt binaries for common
-  platforms, but the `mic` package needs `sox` on Windows/macOS or `arecord`
-  (alsa-utils) on Linux for microphone capture — install that separately on
-  whatever machine will run the demo).
+- Vosk ships prebuilt native bindings for common platforms — no build
+  toolchain needed for it specifically.
+- The `mic` package doesn't capture audio itself — it shells out to a
+  platform binary it picks automatically at runtime, so that binary must be
+  installed and on `PATH` separately:
+  - **Windows** (the demo machine): [SoX for Windows](https://sourceforge.net/projects/sox/files/sox/) —
+    `mic` invokes `sox -t waveaudio default ...`. Install it, confirm
+    `sox --version` works from a fresh terminal (i.e. it's actually on
+    `PATH`), then restart the app. `arecord`/ALSA tools are Linux-only and
+    are **not** used or needed on Windows.
+  - **macOS**: SoX via Homebrew (`brew install sox`) — `mic` invokes `rec`.
+  - **Linux**: `arecord` (`alsa-utils`) — only relevant if you ever run
+    these apps on Linux instead.
 
 ## 3. Configure env vars (per app)
 

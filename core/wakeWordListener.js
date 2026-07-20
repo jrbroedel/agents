@@ -35,6 +35,10 @@ class WakeWordListener extends EventEmitter {
     this.model = new vosk.Model(this.modelPath);
     this._newRecognizer();
 
+    // `mic` picks the capture binary per `process.platform` internally:
+    // sox (waveaudio) on Windows, sox/rec on macOS, arecord on Linux.
+    // `device` is only read on the Linux/arecord branch — Windows/macOS
+    // always capture from the OS default input regardless of this value.
     this.micInstance = mic({
       rate: String(SAMPLE_RATE),
       channels: '1',
