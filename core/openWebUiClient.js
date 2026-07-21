@@ -51,11 +51,16 @@ class OpenWebUiClient {
    * Calls Open WebUI's TTS endpoint directly with an explicit voice.
    * The Model Editor's per-model voice field is not used — with the Azure
    * AI Speech engine it's silently ignored (open-webui/open-webui #15143).
+   *
+   * Route is /api/v1/audio/speech, not /api/audio/speech — confirmed
+   * against Open WebUI's own source (backend/open_webui/main.py mounts
+   * audio.router at prefix '/api/v1/audio', route is POST '/speech').
+   * The unversioned path returns 405 Method Not Allowed rather than 404.
    */
   async textToSpeech({ voice, text }) {
     this._assertConfigured();
     if (!voice) throw new Error('textToSpeech: voice is required');
-    const res = await fetch(`${this.baseUrl}/api/audio/speech`, {
+    const res = await fetch(`${this.baseUrl}/api/v1/audio/speech`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

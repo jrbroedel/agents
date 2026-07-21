@@ -8,8 +8,10 @@ const { createMicCapture, SAMPLE_RATE } = require('./micCapture');
 
 // How long to wait with no new partial-result text before treating a
 // follow-up request as complete. See class doc comment for why this exists
-// instead of relying on Vosk's own finalization signal.
-const REQUEST_SILENCE_MS = 1200;
+// instead of relying on Vosk's own finalization signal. Generous enough to
+// tolerate natural pauses between words/phrases in a spoken question
+// without cutting it short.
+const REQUEST_SILENCE_MS = 1800;
 
 /**
  * Continuous local speech-to-text over the mic using native Vosk.

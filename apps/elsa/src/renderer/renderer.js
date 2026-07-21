@@ -3,7 +3,7 @@ const transcriptEl = document.getElementById('transcript');
 const player = document.getElementById('player');
 
 const STATUS_TEXT = {
-  idle: 'Ready — say “Elsey”',
+  idle: 'Ready — say “Elsa”',
   listening: 'Listening…',
   thinking: 'Working on it…',
   speaking: 'Speaking…',

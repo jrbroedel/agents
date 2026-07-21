@@ -61,6 +61,11 @@ class WindowsSoxCapture extends EventEmitter {
         '-r', String(SAMPLE_RATE),
         '-e', 'signed-integer',
         '-t', 'raw', '-',
+        // Boost quiet mic signal — the `-l` limiter clips-safely rather
+        // than distorting, so this is safe to leave on even for a mic
+        // that's already at a reasonable level. Streaming-safe (no
+        // full-signal lookahead needed, unlike e.g. `gain -n` normalize).
+        'gain', '-l', '6',
       ],
       { stdio: ['ignore', 'pipe', 'pipe'] },
     );

@@ -8,7 +8,7 @@ const { PersonaAgent } = require('dual-persona-core');
 // that's an uncaught exception that hard-crashes the whole app to a raw JS
 // error dialog. Log and keep the app alive instead.
 process.on('uncaughtException', (err) => {
-  console.error('[Elsey] uncaughtException:', err);
+  console.error('[Elsa] uncaughtException:', err);
 });
 
 // In dev the model lives alongside the app source; once packaged it's
@@ -20,15 +20,26 @@ const voskModelPath = app.isPackaged
 // Dev-only convenience: point the chat call at a specific underlying model
 // id instead of the "elsey" Open WebUI Model, for quick testing without
 // touching the server-side Model config. Never set in the demo build —
-// see README for the pre-demo checklist.
+// see README for the pre-demo checklist. Env var name stays
+// ELSEY_DEV_MODEL_OVERRIDE (tied to the Open WebUI Model id "elsey", not
+// the app's wake-word branding — same reasoning as MODEL_ID below).
 const modelId = process.env.ELSEY_DEV_MODEL_OVERRIDE || process.env.MODEL_ID || 'elsey';
 if (process.env.ELSEY_DEV_MODEL_OVERRIDE) {
-  console.warn(`[Elsey] ELSEY_DEV_MODEL_OVERRIDE is set — calling "${modelId}" directly, bypassing the "elsey" Open WebUI Model. Unset before the live demo.`);
+  console.warn(`[Elsa] ELSEY_DEV_MODEL_OVERRIDE is set — calling "${modelId}" directly, bypassing the "elsey" Open WebUI Model. Unset before the live demo.`);
 }
 
 const config = {
-  personaName: 'Elsey',
-  wakeWord: 'elsey',
+  personaName: 'Elsa',
+  wakeWord: 'elsa',
+  // NOTE: MODEL_ID still defaults to "elsey" — that's the Open WebUI
+  // Model id already configured server-side (persona system prompt, Web
+  // Search, Memory, etc.), unrelated to the app's wake word/branding.
+  // "Elsey" wasn't usable as a spoken wake word — it's in Vosk's
+  // vocabulary but phonetically collapses into the far more common
+  // letter-sequence "L.C." and the language model always prefers that
+  // reading regardless of pronunciation. "Elsa" doesn't have that
+  // collision. Only rename MODEL_ID if the Open WebUI Model itself is
+  // renamed too.
   modelId,
   ttsVoice: process.env.TTS_VOICE || 'en-GB-SoniaNeural',
   themeColor: '#A21CAF',
@@ -48,7 +59,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 480,
     height: 640,
-    title: 'Elsey',
+    title: 'Elsa',
     icon: nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'icon.png')),
     backgroundColor: '#120814',
     autoHideMenuBar: true,
@@ -64,7 +75,7 @@ function createWindow() {
 
 function wireAgent() {
   if (!deps.baseUrl || !deps.apiToken) {
-    console.error('[Elsey] Missing OPENWEBUI_BASE_URL / OPENWEBUI_API_TOKEN — set them in apps/elsey/.env');
+    console.error('[Elsa] Missing OPENWEBUI_BASE_URL / OPENWEBUI_API_TOKEN — set them in apps/elsa/.env');
   }
 
   agent = new PersonaAgent(config, deps);
@@ -75,7 +86,7 @@ function wireAgent() {
   agent.on('response', (text) => mainWindow?.webContents.send('agent:response', text));
   agent.on('audio', (buffer) => mainWindow?.webContents.send('agent:audio', buffer.toString('base64')));
   agent.on('error', (err) => {
-    console.error('[Elsey] agent error:', err);
+    console.error('[Elsa] agent error:', err);
     mainWindow?.webContents.send('agent:error', String(err?.message || err));
   });
 

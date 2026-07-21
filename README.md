@@ -1,6 +1,6 @@
-# Dual Persona Demo — Jarvis & Elsey
+# Dual Persona Demo — Jarvis & Elsa
 
-Two standalone Electron voice-agent apps, **Jarvis** and **Elsey**. Each is a
+Two standalone Electron voice-agent apps, **Jarvis** and **Elsa**. Each is a
 separate installable product: its own window, icon, branding, and process.
 They share logic through `core/` but do not share a window, a running
 process, or any runtime state — closing one has zero effect on the other.
@@ -11,9 +11,9 @@ Both apps continuously listen for their own wake word (no button), then:
 2. Send it to a persona-specific [Open WebUI](https://openwebui.com/) Model over the OpenAI-compatible chat completions API.
 3. Speak the reply back via Open WebUI's TTS endpoint (Azure AI Speech engine).
 
-| | Jarvis | Elsey |
+| | Jarvis | Elsa |
 |---|---|---|
-| Wake word | "Jarvis" | "Elsey" |
+| Wake word | "Jarvis" | "Elsa" |
 | TTS voice | `en-GB-RyanNeural` | `en-GB-SoniaNeural` |
 | Open WebUI Model id | `yarvis` | `elsey` |
 | Personality | Short, plain, occasionally hedges | Confident, complete, uses tools |
@@ -22,14 +22,26 @@ Persona system prompts, tools, Web Search, Memory, and Knowledge Base are all
 configured server-side on the Open WebUI Models — neither app sends its own
 system prompt, and neither app shows any model/backend name in its UI.
 
-**Why "Jarvis" and not "Yarvis":** the original demo branding was "Yarvis",
-but that word literally does not exist in Vosk's English vocabulary —
-confirmed empirically, and Vosk can never transcribe a word outside its
-lexicon regardless of mic quality, model size, or grammar tuning. "Jarvis"
-is the closest real word and is what the app actually listens for. The
-Open WebUI Model id is still `yarvis` (unrelated to the app's wake
-word/branding — that's server-side config, only rename it there if you
-also want to rename the Model itself).
+**Why the apps are named "Jarvis"/"Elsa" and not "Yarvis"/"Elsey":** the
+original demo branding was "Yarvis" and "Elsey", but neither survived contact
+with Vosk:
+
+- "Yarvis" doesn't exist in Vosk's vocabulary at all, in any model size —
+  confirmed empirically. Vosk can never transcribe a word outside its
+  lexicon, full stop. "Jarvis" is the closest real word and is what the app
+  actually listens for.
+- "Elsey" *is* in the vocabulary (confirmed by checking the model's own
+  `graph/words.txt`), but it phonetically collapses into the far more
+  common letter-sequence "L.C.", and the language model always prefers that
+  reading regardless of pronunciation — a word-competition problem, not a
+  missing-word problem, and not fixable by mic tuning or enunciation.
+  "Elsa" doesn't have that collision and is common enough to have solid
+  footing in the model.
+
+The Open WebUI Model ids are unaffected — still `yarvis` and `elsey`
+server-side (unrelated to the apps' wake word/branding; that's just what
+the Models happen to be named in Open WebUI). Only rename those there if
+you also want to rename the Models themselves.
 
 ## Repo layout
 
@@ -42,7 +54,7 @@ docker/srv-10/dual-persona-demo/
       assets/icon.png      generated lettermark icon
       src/                 Electron main/preload/renderer
       .env.example
-    elsey/
+    elsa/
       vosk-model/          gitignored — copy the Vosk model here
       assets/icon.png
       src/
@@ -68,7 +80,7 @@ consistently wrong transcriptions of both wake words. Use
    `vosk-model/am/`, `vosk-model/conf/`, etc., not a nested
    `vosk-model/vosk-model-en-us-0.22/`) into **both**:
    - `apps/jarvis/vosk-model/`
-   - `apps/elsey/vosk-model/`
+   - `apps/elsa/vosk-model/`
 
 Each app needs its own full copy (~1.8GB each, ~3.6GB total) — they run as
 fully independent processes with no shared state, including no shared model
@@ -80,6 +92,11 @@ you ever see that warning, it's expected; wake-word matching in this repo
 works by substring-matching the wake word against the free/open-vocabulary
 transcript (`core/wakeWordListener.js`), not by constraining the recognizer.
 
+The model ships a real vocabulary list at `vosk-model/graph/words.txt`
+(plain text, one word per line) — useful for checking whether a candidate
+wake word exists in the model at all before picking one:
+`grep -i "^<word> " vosk-model/graph/words.txt`.
+
 ## 2. Install dependencies
 
 From `docker/srv-10/dual-persona-demo/`:
@@ -89,7 +106,7 @@ npm install
 ```
 
 This is an npm workspaces root — it links `core/` into both
-`apps/jarvis/node_modules` and `apps/elsey/node_modules` and installs
+`apps/jarvis/node_modules` and `apps/elsa/node_modules` and installs
 Electron/electron-builder for each app.
 
 `core/`'s native dependencies (`vosk-koffi`, `mic`) require:
@@ -164,7 +181,7 @@ Copy each app's `.env.example` to `.env` and fill in the real values —
 
 ```bash
 cp apps/jarvis/.env.example apps/jarvis/.env
-cp apps/elsey/.env.example apps/elsey/.env
+cp apps/elsa/.env.example apps/elsa/.env
 ```
 
 ```
@@ -172,26 +189,36 @@ OPENWEBUI_BASE_URL=http://10.10.10.10:PORT   # fill in the actual Open WebUI por
 OPENWEBUI_API_TOKEN=                          # Open WebUI API token (Settings -> Account)
 MODEL_ID=yarvis                               # or elsey — the Open WebUI Model id, unrelated to app branding
 TTS_VOICE=en-GB-RyanNeural                    # or en-GB-SoniaNeural
+MIC_DEVICE=0                                  # Windows only — see device selection note above
 ```
 
 Apps only ever hold an Open WebUI API token — neither app talks to Azure
 directly or handles an Azure key; Open WebUI owns that.
 
-### Elsey dev/demo model swap — read this before the client demo
+If Open WebUI's `Settings -> Account -> API Keys` option isn't there or
+generating a key fails: check `Admin Panel -> Settings` for an
+`ENABLE_API_KEYS` toggle (keys are globally disabled if this is off), and/or
+`Admin Panel -> Users -> Groups -> (your group) -> Permissions` for the
+"API Keys" permission — both gate key generation independently of the
+Settings page being reachable at all.
 
-`apps/elsey/.env.example` includes:
+### Elsa dev/demo model swap — read this before the client demo
+
+`apps/elsa/.env.example` includes:
 
 ```
 ELSEY_DEV_MODEL_OVERRIDE=claude-haiku-4-5
 ```
 
-When set, Elsey calls that model id directly instead of the `elsey` Open
-WebUI Model, which is a convenient way to iterate without touching the
-server-side Model config.
+(env var name stays `ELSEY_DEV_MODEL_OVERRIDE` — tied to the Open WebUI
+Model id `elsey`, not the app's wake-word branding, same reasoning as
+`MODEL_ID` above.) When set, Elsa calls that model id directly instead of
+the `elsey` Open WebUI Model, which is a convenient way to iterate without
+touching the server-side Model config.
 
 - **Use the dev override for all testing.**
 - **Before the live client demo:** unset/remove `ELSEY_DEV_MODEL_OVERRIDE`
-  from `apps/elsey/.env`, *and* in Open WebUI's Admin panel repoint the
+  from `apps/elsa/.env`, *and* in Open WebUI's Admin panel repoint the
   `elsey` Model's base model from `claude-haiku-4-5` to `claude-fable-5`.
   Both steps are required — the env override alone won't reflect the
   server-side Model swap, and the server-side swap alone won't matter if the
@@ -206,7 +233,7 @@ cd apps/jarvis && npm start
 ```
 
 ```bash
-cd apps/elsey && npm start
+cd apps/elsa && npm start
 ```
 
 ### Testing on one machine vs. the real demo
@@ -225,7 +252,7 @@ still confirm on the actual demo hardware/network before trusting it.
 
 ```bash
 cd apps/jarvis && npm run dist
-cd apps/elsey && npm run dist
+cd apps/elsa && npm run dist
 ```
 
 Uses `electron-builder` — produces a separate installer/exe per app in
@@ -245,15 +272,39 @@ doesn't auto-convert a single PNG.
 - **Wake word + STT** (`core/wakeWordListener.js`) runs entirely in
   Electron's **main process** using native Vosk bindings — not the
   browser/WASM build — so there's no browser sandbox constraint on mic
-  access. It relies on Vosk's own endpointer (`acceptWaveform()` returning
-  `true` on a detected pause) to both catch the wake word and capture the
-  follow-up request as a finalized phrase. Wake-word matching is a plain
-  substring match against the open-vocabulary transcript (see the Vosk
-  model note above — the full model doesn't support grammar constraints).
+  access. It does **not** rely on Vosk's own finalization signal
+  (`acceptWaveform()` returning `true`) for anything — with this
+  model/audio combination that finalizes very frequently with empty text
+  even when partial results clearly show real content moments earlier
+  (verified by logging every finalized wake-mode result: hundreds of
+  calls, all empty). Instead: wake-word matching is a plain substring
+  match against the live *partial* hypothesis (lower latency too — reacts
+  the instant the word is recognized rather than waiting for a pause), and
+  the follow-up request is completed by a JS-side silence timer
+  (`REQUEST_SILENCE_MS`, currently 1800ms of no new partial text) rather
+  than waiting for a real finalized result that may never arrive. A
+  genuine finalized result is still used as a fast path if one does show
+  up, but nothing depends on it.
+- **Picking a wake word**: check `vosk-model/graph/words.txt` for whether
+  the literal word exists at all (see step 1) — if not, no amount of audio
+  tuning will make Vosk transcribe it, ever, in any mode. If it does exist
+  but still doesn't trigger reliably, check what actually shows up in the
+  "hearing: ..." live partial-transcript UI (both apps display it): a
+  short/uncommon word can phonetically collapse into a much more common
+  competing word or letter-sequence the language model always prefers
+  (this happened with "Elsey" -> "L.C." despite "elsey" being in the
+  vocabulary) — that's a word-competition problem, not fixable by
+  enunciation, and the fix is picking a different word, not more tuning.
+- `core/micCapture.js` applies a `gain -l 6` boost (6dB, clip-safe limiter)
+  to the captured audio — meaningfully improved recognition accuracy on
+  natural conversational speech in testing, since raw mic level was quiet
+  enough that Vosk struggled outside near-perfect enunciation.
 - **Chat + TTS** (`core/openWebUiClient.js`) are plain HTTP calls to Open
   WebUI's OpenAI-compatible `/api/chat/completions` and its
-  `/api/audio/speech` endpoint, with `voice` always passed explicitly (see
-  the Azure voice bug note above).
+  `/api/v1/audio/speech` endpoint (note the `/v1/` — the unversioned
+  `/api/audio/speech` path returns `405 Method Not Allowed`, confirmed
+  against Open WebUI's own source), with `voice` always passed explicitly
+  (see the Azure voice bug note above).
 - **Audio playback** happens in the renderer (`<audio>` element), since
   that's where a normal system audio output path exists — the main process
   hands the renderer a base64-encoded audio buffer over IPC and waits for a
