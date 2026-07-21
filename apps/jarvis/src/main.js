@@ -8,7 +8,7 @@ const { PersonaAgent } = require('dual-persona-core');
 // that's an uncaught exception that hard-crashes the whole app to a raw JS
 // error dialog. Log and keep the app alive instead.
 process.on('uncaughtException', (err) => {
-  console.error('[Yarvis] uncaughtException:', err);
+  console.error('[Jarvis] uncaughtException:', err);
 });
 
 // In dev the model lives alongside the app source; once packaged it's
@@ -18,12 +18,17 @@ const voskModelPath = app.isPackaged
   : path.join(__dirname, '..', 'vosk-model');
 
 const config = {
-  personaName: 'Yarvis',
-  wakeWord: 'yarvis',
+  personaName: 'Jarvis',
+  wakeWord: 'jarvis',
+  // NOTE: MODEL_ID still defaults to "yarvis" — that's the Open WebUI
+  // Model id already configured server-side (persona system prompt, etc.),
+  // unrelated to the app's wake word/branding. Only rename this if the
+  // Open WebUI Model itself is renamed too.
   modelId: process.env.MODEL_ID || 'yarvis',
   ttsVoice: process.env.TTS_VOICE || 'en-GB-RyanNeural',
   themeColor: '#2F6FED',
   voskModelPath,
+  micDevice: process.env.MIC_DEVICE,
 };
 
 const deps = {
@@ -38,7 +43,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 480,
     height: 640,
-    title: 'Yarvis',
+    title: 'Jarvis',
     icon: nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'icon.png')),
     backgroundColor: '#0B1220',
     autoHideMenuBar: true,
@@ -54,7 +59,7 @@ function createWindow() {
 
 function wireAgent() {
   if (!deps.baseUrl || !deps.apiToken) {
-    console.error('[Yarvis] Missing OPENWEBUI_BASE_URL / OPENWEBUI_API_TOKEN — set them in apps/yarvis/.env');
+    console.error('[Jarvis] Missing OPENWEBUI_BASE_URL / OPENWEBUI_API_TOKEN — set them in apps/jarvis/.env');
   }
 
   agent = new PersonaAgent(config, deps);
@@ -65,7 +70,7 @@ function wireAgent() {
   agent.on('response', (text) => mainWindow?.webContents.send('agent:response', text));
   agent.on('audio', (buffer) => mainWindow?.webContents.send('agent:audio', buffer.toString('base64')));
   agent.on('error', (err) => {
-    console.error('[Yarvis] agent error:', err);
+    console.error('[Jarvis] agent error:', err);
     mainWindow?.webContents.send('agent:error', String(err?.message || err));
   });
 

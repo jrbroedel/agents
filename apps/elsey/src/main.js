@@ -33,6 +33,7 @@ const config = {
   ttsVoice: process.env.TTS_VOICE || 'en-GB-SoniaNeural',
   themeColor: '#A21CAF',
   voskModelPath,
+  micDevice: process.env.MIC_DEVICE,
 };
 
 const deps = {

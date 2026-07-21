@@ -9,7 +9,7 @@ const STATES = ['idle', 'listening', 'thinking', 'speaking', 'error'];
  * Open WebUI chat + TTS client and drives the idle -> listening -> thinking
  * -> speaking -> idle cycle.
  *
- * config: { personaName, wakeWord, modelId, ttsVoice, themeColor, voskModelPath }
+ * config: { personaName, wakeWord, modelId, ttsVoice, themeColor, voskModelPath, micDevice }
  * deps:   { baseUrl, apiToken }
  *
  * Audio *playback* is left to the caller (the renderer, which has a real
@@ -28,6 +28,7 @@ class PersonaAgent extends EventEmitter {
     this.listener = new WakeWordListener({
       modelPath: config.voskModelPath,
       wakeWord: config.wakeWord,
+      micDevice: config.micDevice,
     });
     this.listener.on('wake', () => this._setState('listening'));
     this.listener.on('partial', (text) => this.emit('partial', text));
@@ -56,6 +57,13 @@ class PersonaAgent extends EventEmitter {
   }
 
   async _handleUtterance(text) {
+    if (!text) {
+      // Wake word triggered but nothing followed (silence timeout) —
+      // just go back to listening, no need to hit the backend.
+      this._setState('idle');
+      return;
+    }
+
     this._setState('thinking');
     this.emit('transcript', text);
 

@@ -1,5 +1,5 @@
 /*
- * Pure-Node PNG generator for the Yarvis/Elsey lettermark app icons.
+ * Pure-Node PNG generator for the Jarvis/Elsey lettermark app icons.
  * No image libraries — hand-rolled bitmap font + PNG encoder (zlib only).
  * Run: node generate-icons.js
  * Regenerate if a persona's theme color or letter changes.
@@ -13,14 +13,14 @@ const CORNER_RADIUS = 46;
 
 // 5x7 bold block font, 1 = filled pixel
 const FONT = {
-  Y: [
-    '10001',
-    '10001',
-    '01010',
-    '00100',
-    '00100',
-    '00100',
-    '00100',
+  J: [
+    '00111',
+    '00010',
+    '00010',
+    '00010',
+    '00010',
+    '10010',
+    '01100',
   ],
   E: [
     '11111',
@@ -150,7 +150,7 @@ function writeIcon(letter, bgHex, outPath) {
 }
 
 const targets = [
-  { letter: 'Y', color: '#2F6FED', out: path.join(__dirname, '../../apps/yarvis/assets/icon.png') },
+  { letter: 'J', color: '#2F6FED', out: path.join(__dirname, '../../apps/jarvis/assets/icon.png') },
   { letter: 'E', color: '#A21CAF', out: path.join(__dirname, '../../apps/elsey/assets/icon.png') },
 ];
 

@@ -10,13 +10,29 @@ const STATUS_TEXT = {
   error: 'One moment…',
 };
 
+let currentState = 'idle';
+
 function setState(state) {
+  currentState = state;
   document.body.className = `state-${state}`;
   statusEl.textContent = STATUS_TEXT[state] || '';
   if (state === 'idle') transcriptEl.textContent = '';
 }
 
 window.agentBridge.onState(setState);
+
+// Live feedback on what Vosk is actually hearing — both while idle
+// (waiting for the wake word) and while listening (capturing the
+// follow-up request). Without this there's no way to tell "not picking up
+// anything" apart from "picking it up fine, just not shown yet".
+window.agentBridge.onPartial((text) => {
+  if (!text) return;
+  if (currentState === 'idle') {
+    transcriptEl.textContent = `hearing: “${text}”`;
+  } else if (currentState === 'listening') {
+    transcriptEl.textContent = `“${text}”`;
+  }
+});
 
 window.agentBridge.onTranscript((text) => {
   transcriptEl.textContent = `“${text}”`;
