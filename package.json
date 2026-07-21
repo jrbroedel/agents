@@ -2,11 +2,11 @@
   "name": "dual-persona-demo",
   "version": "1.0.0",
   "private": true,
-  "description": "Monorepo for the Jarvis and Elsa voice agent demo apps — installs/links shared core/ into both apps. Not a runtime dependency of either app; each app runs fully standalone once built.",
+  "description": "Monorepo for the Hugo and Hazel voice agent demo apps — installs/links shared core/ into both apps. Not a runtime dependency of either app; each app runs fully standalone once built.",
   "workspaces": [
     "core",
-    "apps/jarvis",
-    "apps/elsa"
+    "apps/hugo",
+    "apps/hazel"
   ],
   "scripts": {
     "generate-icons": "node core/scripts/generate-icons.js"

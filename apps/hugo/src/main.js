@@ -8,7 +8,7 @@ const { PersonaAgent } = require('dual-persona-core');
 // that's an uncaught exception that hard-crashes the whole app to a raw JS
 // error dialog. Log and keep the app alive instead.
 process.on('uncaughtException', (err) => {
-  console.error('[Jarvis] uncaughtException:', err);
+  console.error('[Hugo] uncaughtException:', err);
 });
 
 // In dev the model lives alongside the app source; once packaged it's
@@ -18,8 +18,8 @@ const voskModelPath = app.isPackaged
   : path.join(__dirname, '..', 'vosk-model');
 
 const config = {
-  personaName: 'Jarvis',
-  wakeWord: 'jarvis',
+  personaName: 'Hugo',
+  wakeWord: 'hugo',
   // NOTE: MODEL_ID still defaults to "yarvis" — that's the Open WebUI
   // Model id already configured server-side (persona system prompt, etc.),
   // unrelated to the app's wake word/branding. Only rename this if the
@@ -43,7 +43,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 480,
     height: 640,
-    title: 'Jarvis',
+    title: 'Hugo',
     icon: nativeImage.createFromPath(path.join(__dirname, '..', 'assets', 'icon.png')),
     backgroundColor: '#0B1220',
     autoHideMenuBar: true,
@@ -59,7 +59,7 @@ function createWindow() {
 
 function wireAgent() {
   if (!deps.baseUrl || !deps.apiToken) {
-    console.error('[Jarvis] Missing OPENWEBUI_BASE_URL / OPENWEBUI_API_TOKEN — set them in apps/jarvis/.env');
+    console.error('[Hugo] Missing OPENWEBUI_BASE_URL / OPENWEBUI_API_TOKEN — set them in apps/hugo/.env');
   }
 
   agent = new PersonaAgent(config, deps);
@@ -70,7 +70,7 @@ function wireAgent() {
   agent.on('response', (text) => mainWindow?.webContents.send('agent:response', text));
   agent.on('audio', (buffer) => mainWindow?.webContents.send('agent:audio', buffer.toString('base64')));
   agent.on('error', (err) => {
-    console.error('[Jarvis] agent error:', err);
+    console.error('[Hugo] agent error:', err);
     mainWindow?.webContents.send('agent:error', String(err?.message || err));
   });
 

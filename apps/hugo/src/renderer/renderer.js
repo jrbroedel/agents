@@ -3,9 +3,9 @@ const transcriptEl = document.getElementById('transcript');
 const player = document.getElementById('player');
 
 const STATUS_TEXT = {
-  idle: 'Ready — say “Elsa”',
+  idle: 'Idle — say “Hugo”',
   listening: 'Listening…',
-  thinking: 'Working on it…',
+  thinking: 'Thinking…',
   speaking: 'Speaking…',
   error: 'One moment…',
 };
@@ -45,6 +45,8 @@ window.agentBridge.onResponse((text) => {
 window.agentBridge.onAudio((base64) => {
   player.src = `data:audio/mpeg;base64,${base64}`;
   player.play().catch(() => {
+    // Autoplay can be blocked before first user interaction on some
+    // platforms; surface it as idle rather than hang the app.
     window.agentBridge.playbackDone();
   });
 });

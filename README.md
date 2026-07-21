@@ -1,6 +1,6 @@
-# Dual Persona Demo — Jarvis & Elsa
+# Dual Persona Demo — Hugo & Hazel
 
-Two standalone Electron voice-agent apps, **Jarvis** and **Elsa**. Each is a
+Two standalone Electron voice-agent apps, **Hugo** and **Hazel**. Each is a
 separate installable product: its own window, icon, branding, and process.
 They share logic through `core/` but do not share a window, a running
 process, or any runtime state — closing one has zero effect on the other.
@@ -11,9 +11,9 @@ Both apps continuously listen for their own wake word (no button), then:
 2. Send it to a persona-specific [Open WebUI](https://openwebui.com/) Model over the OpenAI-compatible chat completions API.
 3. Speak the reply back via Open WebUI's TTS endpoint (Azure AI Speech engine).
 
-| | Jarvis | Elsa |
+| | Hugo | Hazel |
 |---|---|---|
-| Wake word | "Jarvis" | "Elsa" |
+| Wake word | "Hugo" | "Hazel" |
 | TTS voice | `en-GB-RyanNeural` | `en-GB-SoniaNeural` |
 | Open WebUI Model id | `yarvis` | `elsey` |
 | Personality | Short, plain, occasionally hedges | Confident, complete, uses tools |
@@ -22,26 +22,28 @@ Persona system prompts, tools, Web Search, Memory, and Knowledge Base are all
 configured server-side on the Open WebUI Models — neither app sends its own
 system prompt, and neither app shows any model/backend name in its UI.
 
-**Why the apps are named "Jarvis"/"Elsa" and not "Yarvis"/"Elsey":** the
-original demo branding was "Yarvis" and "Elsey", but neither survived contact
-with Vosk:
+**Naming history — why these particular names, in this order:**
 
-- "Yarvis" doesn't exist in Vosk's vocabulary at all, in any model size —
-  confirmed empirically. Vosk can never transcribe a word outside its
-  lexicon, full stop. "Jarvis" is the closest real word and is what the app
-  actually listens for.
-- "Elsey" *is* in the vocabulary (confirmed by checking the model's own
-  `graph/words.txt`), but it phonetically collapses into the far more
-  common letter-sequence "L.C.", and the language model always prefers that
-  reading regardless of pronunciation — a word-competition problem, not a
-  missing-word problem, and not fixable by mic tuning or enunciation.
-  "Elsa" doesn't have that collision and is common enough to have solid
-  footing in the model.
+1. Original demo branding was "Yarvis" and "Elsey". "Yarvis" doesn't exist in
+   Vosk's vocabulary at all, in any model size — confirmed empirically. Vosk
+   is a closed-vocabulary recognizer: it can never transcribe a word outside
+   its lexicon, full stop, regardless of pronunciation or mic quality.
+2. Renamed to "Jarvis" (closest real word to "Yarvis" — fixed the vocabulary
+   problem) and "Elsa" (since "Elsey", while technically *in* the
+   vocabulary — confirmed via the model's own `graph/words.txt` — phonetically
+   collapses into the far more common letter-sequence "L.C.", and the
+   language model always prefers that reading regardless of enunciation; a
+   word-competition problem, not a missing-word problem).
+3. "Jarvis" and "Elsa" are both established copyrighted characters (Marvel's
+   AI assistant, Disney's Frozen character) — not usable for a client-facing
+   demo. Renamed again to **Hugo** and **Hazel**: common names with no
+   dominant single-character IP association, confirmed present in the Vosk
+   vocabulary the same way.
 
-The Open WebUI Model ids are unaffected — still `yarvis` and `elsey`
-server-side (unrelated to the apps' wake word/branding; that's just what
-the Models happen to be named in Open WebUI). Only rename those there if
-you also want to rename the Models themselves.
+The Open WebUI Model ids are unaffected through all of this — still `yarvis`
+and `elsey` server-side (unrelated to the apps' wake word/branding; that's
+just what the Models happen to be named in Open WebUI). Only rename those
+there if you also want to rename the Models themselves.
 
 ## Repo layout
 
@@ -49,12 +51,12 @@ you also want to rename the Models themselves.
 docker/srv-10/dual-persona-demo/
   core/                    shared, persona-agnostic logic (npm workspace)
   apps/
-    jarvis/
+    hugo/
       vosk-model/          gitignored — copy the Vosk model here (see below)
       assets/icon.png      generated lettermark icon
       src/                 Electron main/preload/renderer
       .env.example
-    elsa/
+    hazel/
       vosk-model/          gitignored — copy the Vosk model here
       assets/icon.png
       src/
@@ -79,8 +81,8 @@ consistently wrong transcriptions of both wake words. Use
 3. Copy the **contents** of the unzipped folder (so you end up with
    `vosk-model/am/`, `vosk-model/conf/`, etc., not a nested
    `vosk-model/vosk-model-en-us-0.22/`) into **both**:
-   - `apps/jarvis/vosk-model/`
-   - `apps/elsa/vosk-model/`
+   - `apps/hugo/vosk-model/`
+   - `apps/hazel/vosk-model/`
 
 Each app needs its own full copy (~1.8GB each, ~3.6GB total) — they run as
 fully independent processes with no shared state, including no shared model
@@ -106,7 +108,7 @@ npm install
 ```
 
 This is an npm workspaces root — it links `core/` into both
-`apps/jarvis/node_modules` and `apps/elsa/node_modules` and installs
+`apps/hugo/node_modules` and `apps/hazel/node_modules` and installs
 Electron/electron-builder for each app.
 
 `core/`'s native dependencies (`vosk-koffi`, `mic`) require:
@@ -180,8 +182,8 @@ Copy each app's `.env.example` to `.env` and fill in the real values —
 `.env` is gitignored, never commit it.
 
 ```bash
-cp apps/jarvis/.env.example apps/jarvis/.env
-cp apps/elsa/.env.example apps/elsa/.env
+cp apps/hugo/.env.example apps/hugo/.env
+cp apps/hazel/.env.example apps/hazel/.env
 ```
 
 ```
@@ -202,9 +204,9 @@ generating a key fails: check `Admin Panel -> Settings` for an
 "API Keys" permission — both gate key generation independently of the
 Settings page being reachable at all.
 
-### Elsa dev/demo model swap — read this before the client demo
+### Hazel dev/demo model swap — read this before the client demo
 
-`apps/elsa/.env.example` includes:
+`apps/hazel/.env.example` includes:
 
 ```
 ELSEY_DEV_MODEL_OVERRIDE=claude-haiku-4-5
@@ -212,13 +214,13 @@ ELSEY_DEV_MODEL_OVERRIDE=claude-haiku-4-5
 
 (env var name stays `ELSEY_DEV_MODEL_OVERRIDE` — tied to the Open WebUI
 Model id `elsey`, not the app's wake-word branding, same reasoning as
-`MODEL_ID` above.) When set, Elsa calls that model id directly instead of
+`MODEL_ID` above.) When set, Hazel calls that model id directly instead of
 the `elsey` Open WebUI Model, which is a convenient way to iterate without
 touching the server-side Model config.
 
 - **Use the dev override for all testing.**
 - **Before the live client demo:** unset/remove `ELSEY_DEV_MODEL_OVERRIDE`
-  from `apps/elsa/.env`, *and* in Open WebUI's Admin panel repoint the
+  from `apps/hazel/.env`, *and* in Open WebUI's Admin panel repoint the
   `elsey` Model's base model from `claude-haiku-4-5` to `claude-fable-5`.
   Both steps are required — the env override alone won't reflect the
   server-side Model swap, and the server-side swap alone won't matter if the
@@ -229,11 +231,11 @@ touching the server-side Model config.
 Each app is fully standalone — run one or both:
 
 ```bash
-cd apps/jarvis && npm start
+cd apps/hugo && npm start
 ```
 
 ```bash
-cd apps/elsa && npm start
+cd apps/hazel && npm start
 ```
 
 ### Testing on one machine vs. the real demo
@@ -251,8 +253,8 @@ still confirm on the actual demo hardware/network before trusting it.
 ## 5. Build installers
 
 ```bash
-cd apps/jarvis && npm run dist
-cd apps/elsa && npm run dist
+cd apps/hugo && npm run dist
+cd apps/hazel && npm run dist
 ```
 
 Uses `electron-builder` — produces a separate installer/exe per app in
@@ -285,16 +287,20 @@ doesn't auto-convert a single PNG.
   than waiting for a real finalized result that may never arrive. A
   genuine finalized result is still used as a fast path if one does show
   up, but nothing depends on it.
-- **Picking a wake word**: check `vosk-model/graph/words.txt` for whether
-  the literal word exists at all (see step 1) — if not, no amount of audio
-  tuning will make Vosk transcribe it, ever, in any mode. If it does exist
-  but still doesn't trigger reliably, check what actually shows up in the
-  "hearing: ..." live partial-transcript UI (both apps display it): a
-  short/uncommon word can phonetically collapse into a much more common
-  competing word or letter-sequence the language model always prefers
-  (this happened with "Elsey" -> "L.C." despite "elsey" being in the
-  vocabulary) — that's a word-competition problem, not fixable by
-  enunciation, and the fix is picking a different word, not more tuning.
+- **Picking a wake word** (see "Naming history" above for the full story):
+  1. Check `vosk-model/graph/words.txt` for whether the literal word exists
+     at all — if not, no amount of audio tuning will make Vosk transcribe
+     it, ever, in any mode.
+  2. If it exists but still doesn't trigger reliably, check what actually
+     shows up in the "hearing: ..." live partial-transcript UI (both apps
+     display it): a short/uncommon word can phonetically collapse into a
+     much more common competing word or letter-sequence the language model
+     always prefers (this happened with "Elsey" -> "L.C." despite "elsey"
+     being in the vocabulary) — a word-competition problem, not fixable by
+     enunciation; the fix is picking a different word.
+  3. Separately from Vosk: don't pick an established copyrighted character
+     name (Marvel/Disney/etc.) for a client-facing demo, even if it passes
+     both technical checks above (this happened with "Jarvis"/"Elsa").
 - `core/micCapture.js` applies a `gain -l 6` boost (6dB, clip-safe limiter)
   to the captured audio — meaningfully improved recognition accuracy on
   natural conversational speech in testing, since raw mic level was quiet

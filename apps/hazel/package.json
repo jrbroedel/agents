@@ -1,9 +1,9 @@
 {
-  "name": "elsa",
-  "productName": "Elsa",
+  "name": "hazel",
+  "productName": "Hazel",
   "version": "1.0.0",
   "private": true,
-  "description": "Elsa — always-listening voice agent, wake word \"Elsa\".",
+  "description": "Hazel — always-listening voice agent, wake word \"Hazel\".",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
@@ -18,8 +18,8 @@
     "electron-builder": "^25.0.0"
   },
   "build": {
-    "appId": "net.broedel.elsa",
-    "productName": "Elsa",
+    "appId": "net.broedel.hazel",
+    "productName": "Hazel",
     "directories": {
       "output": "dist"
     },

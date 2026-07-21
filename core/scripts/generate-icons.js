@@ -1,5 +1,5 @@
 /*
- * Pure-Node PNG generator for the Jarvis/Elsa lettermark app icons.
+ * Pure-Node PNG generator for the Hugo/Hazel lettermark app icons.
  * No image libraries — hand-rolled bitmap font + PNG encoder (zlib only).
  * Run: node generate-icons.js
  * Regenerate if a persona's theme color or letter changes.
@@ -13,23 +13,14 @@ const CORNER_RADIUS = 46;
 
 // 5x7 bold block font, 1 = filled pixel
 const FONT = {
-  J: [
-    '00111',
-    '00010',
-    '00010',
-    '00010',
-    '00010',
-    '10010',
-    '01100',
-  ],
-  E: [
+  H: [
+    '10001',
+    '10001',
+    '10001',
     '11111',
-    '10000',
-    '10000',
-    '11110',
-    '10000',
-    '10000',
-    '11111',
+    '10001',
+    '10001',
+    '10001',
   ],
 };
 
@@ -150,8 +141,8 @@ function writeIcon(letter, bgHex, outPath) {
 }
 
 const targets = [
-  { letter: 'J', color: '#2F6FED', out: path.join(__dirname, '../../apps/jarvis/assets/icon.png') },
-  { letter: 'E', color: '#A21CAF', out: path.join(__dirname, '../../apps/elsa/assets/icon.png') },
+  { letter: 'H', color: '#2F6FED', out: path.join(__dirname, '../../apps/hugo/assets/icon.png') },
+  { letter: 'H', color: '#A21CAF', out: path.join(__dirname, '../../apps/hazel/assets/icon.png') },
 ];
 
 for (const t of targets) writeIcon(t.letter, t.color, t.out);
