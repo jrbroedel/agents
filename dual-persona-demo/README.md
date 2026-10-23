@@ -48,7 +48,7 @@ there if you also want to rename the Models themselves.
 ## Repo layout
 
 ```
-docker/srv-10/dual-persona-demo/
+dual-persona-demo/
   core/                    shared, persona-agnostic logic (npm workspace)
   apps/
     hugo/
@@ -101,7 +101,7 @@ wake word exists in the model at all before picking one:
 
 ## 2. Install dependencies
 
-From `docker/srv-10/dual-persona-demo/`:
+From `dual-persona-demo/`:
 
 ```bash
 npm install
